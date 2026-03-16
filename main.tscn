@@ -1,0 +1,282 @@
+[gd_scene load_steps=15 format=3 uid="uid://main_scene"]
+
+[ext_resource type="Script" path="res://scripts/rov_controller.gd" id="1_rov"]
+[ext_resource type="Script" path="res://scripts/telemetry_ui.gd" id="2_ui"]
+[ext_resource type="Script" path="res://scripts/underwater_environment.gd" id="3_env"]
+[ext_resource type="Script" path="res://scripts/bubble_particles.gd" id="4_bubbles"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rov"]
+radius = 0.5
+height = 1.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rov"]
+albedo_color = Color(0.2, 0.2, 0.25, 1)
+metallic = 0.8
+roughness = 0.3
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_rov"]
+radius = 0.5
+height = 1.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_propeller"]
+albedo_color = Color(0.1, 0.1, 0.1, 1)
+metallic = 1.0
+roughness = 0.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_propeller"]
+top_radius = 0.15
+bottom_radius = 0.15
+height = 0.1
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(100, 1, 100)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.1, 0.15, 0.12, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_rock1"]
+size = Vector3(3, 2, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rock"]
+albedo_color = Color(0.15, 0.12, 0.1, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_coral"]
+radius = 0.5
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_coral"]
+albedo_color = Color(0.8, 0.2, 0.3, 1)
+roughness = 0.7
+emission_enabled = true
+emission = Color(0.6, 0.1, 0.2, 1)
+emission_energy_multiplier = 0.3
+
+[node name="Main" type="Node3D"]
+script = ExtResource("3_env")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 20, 0)
+light_color = Color(0.6, 0.7, 0.9, 1)
+light_energy = 0.4
+shadow_enabled = true
+
+[node name="CausticLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 15, 0)
+light_color = Color(0.7, 0.9, 1, 1)
+light_energy = 0.3
+
+[node name="ROV" type="CharacterBody3D" parent="." groups=["rov"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5, 0)
+script = ExtResource("1_rov")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ROV"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("CapsuleShape3D_rov")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ROV"]
+mesh = SubResource("CapsuleMesh_rov")
+surface_material_override/0 = SubResource("StandardMaterial3D_rov")
+
+[node name="Headlight" type="OmniLight3D" parent="ROV"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.8)
+light_color = Color(1, 0.95, 0.8, 1)
+light_energy = 2.0
+omni_range = 20.0
+omni_attenuation = 1.5
+
+[node name="CockpitCamera" type="Camera3D" parent="ROV"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.2)
+fov = 75.0
+
+[node name="ExternalCamera" type="Camera3D" parent="ROV"]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 3, 5)
+fov = 60.0
+
+[node name="Propeller1" type="MeshInstance3D" parent="ROV"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, 0)
+mesh = SubResource("CylinderMesh_propeller")
+surface_material_override/0 = SubResource("StandardMaterial3D_propeller")
+
+[node name="Propeller2" type="MeshInstance3D" parent="ROV"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, -0.3, -0.3)
+mesh = SubResource("CylinderMesh_propeller")
+surface_material_override/0 = SubResource("StandardMaterial3D_propeller")
+
+[node name="Propeller3" type="MeshInstance3D" parent="ROV"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, -0.3, -0.3)
+mesh = SubResource("CylinderMesh_propeller")
+surface_material_override/0 = SubResource("StandardMaterial3D_propeller")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -20, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxMesh_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("BoxMesh_floor")
+surface_material_override/0 = SubResource("StandardMaterial3D_floor")
+
+[node name="Rock1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -18, -10)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rock1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxMesh_rock1")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Rock1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("BoxMesh_rock1")
+surface_material_override/0 = SubResource("StandardMaterial3D_rock")
+
+[node name="Rock2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, -18.5, 15)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rock2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxMesh_rock1")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Rock2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("BoxMesh_rock1")
+surface_material_override/0 = SubResource("StandardMaterial3D_rock")
+
+[node name="Coral1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -19, 5]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Coral1"]
+shape = SubResource("SphereMesh_coral")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Coral1"]
+mesh = SubResource("SphereMesh_coral")
+surface_material_override/0 = SubResource("StandardMaterial3D_coral")
+
+[node name="Coral2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -19, -8]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Coral2"]
+shape = SubResource("SphereMesh_coral")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Coral2"]
+mesh = SubResource("SphereMesh_coral")
+surface_material_override/0 = SubResource("StandardMaterial3D_coral")
+
+[node name="Bubbles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -19, 0)
+emitting = true
+amount = 100
+lifetime = 8.0
+speed_scale = 0.5
+script = ExtResource("4_bubbles")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 0, 15)
+fov = 50.0
+
+[node name="UI" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 250.0
+grow_horizontal = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "🤖 ROV TELEMETRY"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="DepthLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Depth:"
+
+[node name="DepthValue" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "0.0 m"
+horizontal_alignment = 2
+
+[node name="PressureLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Pressure:"
+
+[node name="PressureValue" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "1.00 atm"
+horizontal_alignment = 2
+
+[node name="VelocityLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Velocity:"
+
+[node name="VelocityValue" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "0.0 m/s"
+horizontal_alignment = 2
+
+[node name="HeadingLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Heading:"
+
+[node name="HeadingValue" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "0°"
+horizontal_alignment = 2
+
+[node name="PositionLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Position:"
+
+[node name="PositionValue" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "(0, 0, 0)"
+horizontal_alignment = 2
+
+[node name="HeadlightLabel" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Headlight:"
+
+[node name="HeadlightValue" type="Label" parent="UI/Panel/VBoxContainer"]
+layout_mode = 2
+text = "ON"
+horizontal_alignment = 2
+
+[node name="ControlsHelp" type="Label" parent="UI"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -100.0
+offset_right = 300.0
+offset_bottom = -20.0
+text = "Controls:
+WASD - Move
+Space - Up
+Shift - Down
+F - Toggle Light
+C - Switch Camera"
